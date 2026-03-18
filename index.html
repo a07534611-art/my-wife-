@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" style="background-color: #000;">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>إلى روحي - من أحمد</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --pink: #ff2d75; --blue: #00f2ff; --gold: #ffd700; }
+        * { background-color: transparent; box-sizing: border-box; }
+        html, body { background-color: #000 !important; color: #fff; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; height: 100vh; width: 100vw; overflow: hidden; }
+
+        #al-logo { position: fixed; top: 15px; left: 50%; transform: translateX(-50%); font-size: 2.2rem; font-weight: bold; color: #fff; text-shadow: 0 0 10px var(--blue); z-index: 10000; }
+
+        .page { display: none; height: 100vh; width: 100%; flex-direction: column; justify-content: center; align-items: center; background-color: #000 !important; position: absolute; top: 0; left: 0; padding: 20px; text-align: center; }
+        .active { display: flex; animation: fadeIn 0.4s ease-in-out; }
+
+        video, .main-img { max-width: 90%; max-height: 45vh; border-radius: 15px; box-shadow: 0 0 25px rgba(0, 242, 255, 0.3); object-fit: contain; }
+        .next-btn { background: none; border: 2.5px solid var(--pink); color: #fff; padding: 12px 50px; font-size: 1.3rem; cursor: pointer; border-radius: 50px; margin-top: 20px; box-shadow: 0 0 15px var(--pink); font-weight: bold; }
+
+        .neon-title { color: #fff; text-shadow: 0 0 10px var(--blue); font-size: 1.5rem; margin-bottom: 15px; font-weight: bold; }
+        .money-wrapper { width: 85%; max-width: 320px; border-radius: 20px; padding: 5px; box-shadow: 0 0 30px var(--gold); border: 2px solid var(--gold); background: rgba(255, 215, 0, 0.05); }
+        .money-img { width: 100%; border-radius: 15px; filter: blur(45px); transition: 1.5s ease; display: block; }
+        .money-img.revealed { filter: blur(0) !important; }
+
+        /* ستايل صندوق الرسالة للكتابة التلقائية */
+        .letter-box { font-size: 1.2rem; line-height: 1.9; width: 90%; max-height: 50vh; overflow-y: auto; background: rgba(255,255,255,0.07); padding: 20px; border-radius: 20px; text-align: right; border-right: 5px solid var(--pink); white-space: pre-wrap; font-weight: 500; }
+        
+        .dev-sig { margin-top: 20px; font-size: 0.9rem; color: #666; font-weight: bold; }
+
+        .heart { position: absolute; color: #ff0000; font-size: 1.5rem; pointer-events: none; animation: fall linear forwards; z-index: 50; }
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body style="background-color: #000;">
+
+    <div id="al-logo">AL</div>
+
+    <div id="p-pass" class="page active">
+        <h2 style="margin-bottom:20px;">✨ بِداية الرّحلة ✨</h2>
+        <input type="password" id="inputPass" style="background:rgba(255,255,255,0.1); border:2px solid var(--blue); color:#fff; padding:12px; border-radius:12px; text-align:center; width:220px;" placeholder="00/00/0000">
+        <button class="next-btn" onclick="checkPass()">NEXT</button>
+    </div>
+
+    <div id="p-count" class="page"><h1 id="count-display" style="font-size: 10rem;">1</h1></div>
+
+    <div id="p-quran" class="page">
+        <video id="v-quran" playsinline><source src="fatiha.mp4" type="video/mp4"></video>
+        <button class="next-btn" id="n-quran" style="display:none;" onclick="showPage('p-forever')">NEXT</button>
+    </div>
+
+    <div id="p-forever" class="page">
+        <h1 style="font-size: 2.8rem; text-shadow: 0 0 15px #ff4500;">سوا سوا ع الموت 😍</h1>
+        <button class="next-btn" onclick="showPage('p-eid')">NEXT</button>
+    </div>
+
+    <div id="p-eid" class="page">
+        <video id="v-eid" playsinline><source src="" type="video/mp4"></video>
+        <button class="next-btn" id="n-eid" style="display:none;" onclick="startMusicAndNext()">NEXT</button>
+    </div>
+
+    <div id="p-money" class="page">
+        <div style="border:2px solid var(--blue); padding:10px 25px; border-radius:50px; margin-bottom:15px; font-weight:bold; color:var(--blue);">❤️ إحنا مع بعض بقالنا 16 يوم حب</div>
+        <div class="neon-title">خدِي عديتك يا روح قلبي 😍</div>
+        <div class="money-wrapper" onclick="revealMoney()">
+            <img src="money.jpg" id="money-pic" class="money-img">
+        </div>
+        <button class="next-btn" id="n-money" style="display:none;" onclick="showPage('p-gallery')">NEXT</button>
+    </div>
+
+    <div id="p-gallery" class="page">
+        <img id="g-img" src="" class="main-img" style="width:280px; height:390px; object-fit: cover; border: 3px solid var(--blue);">
+        <button class="next-btn" id="n-gallery" style="display:none;" onclick="showPage('p-final')">NEXT</button>
+    </div>
+
+    <div id="p-final" class="page">
+        <div class="letter-box" id="final-msg"></div>
+        <h2 id="final-heart" style="text-shadow: 0 0 15px var(--pink); margin-top:20px; font-size: 2.2rem; display: none;">بحبككك يا روحي ❤️</h2>
+        <div class="dev-sig">مطور الموقع: Ahmed Abdallah</div>
+        <audio id="bg-audio" loop preload="auto"><source src="ahlan-eid.mp3" type="audio/mpeg"></audio>
+    </div>
+
+    <script>
+        const audio = document.getElementById('bg-audio');
+        function fire() { confetti({ particleCount: 150, spread: 70, origin: { y: 0.7 } }); }
+
+        function checkPass() {
+            if(document.getElementById('inputPass').value === "6/4/2010") { fire(); showPage('p-count'); startCount(); }
+            else { alert("غلط يا روحي!"); }
+        }
+
+        function startCount() {
+            let c = 1;
+            const i = setInterval(() => {
+                c++; document.getElementById('count-display').innerText = c;
+                if(c===3) { clearInterval(i); showPage('p-quran'); }
+            }, 1000);
+        }
+
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+            const target = document.getElementById(id);
+            target.style.display = 'flex';
+            target.classList.add('active');
+            
+            if(id === 'p-quran') document.getElementById('v-quran').play();
+            if(id === 'p-eid') startEidPlaylist();
+            if(id === 'p-gallery') startGallery();
+            if(id === 'p-final') { typeWriter(); startHearts(); fire(); } // استدعاء دالة الكتابة هنا
+        }
+
+        function startMusicAndNext() { audio.play().catch(() => {}); showPage('p-money'); }
+
+        const vids = ["vid1.mp4", "vid2.mp4", "vid3.mp4", "vid4.mp4"];
+        let vIdx = 0;
+        function startEidPlaylist() {
+            const v = document.getElementById('v-eid');
+            v.src = vids[vIdx]; v.play();
+            v.onended = () => {
+                vIdx++;
+                if(vIdx < vids.length) { v.src = vids[vIdx]; v.play(); }
+                else { document.getElementById('n-eid').style.display = 'block'; }
+            }
+        }
+
+        function revealMoney() { document.getElementById('money-pic').classList.add('revealed'); fire(); setTimeout(() => document.getElementById('n-money').style.display = 'block', 1000); }
+
+        function startGallery() {
+            const imgs = ["her1.jpg", "her2.jpg", "her3.jpg", "me1.jpg", "me2.jpg", "me3.jpg"];
+            let idx = 0; const g = document.getElementById('g-img');
+            g.src = imgs[0];
+            const i = setInterval(() => {
+                idx++; if(idx < imgs.length) g.src = imgs[idx];
+                else { clearInterval(i); document.getElementById('n-gallery').style.display = 'block'; }
+            }, 2500);
+        }
+
+        // 📝 دالة الكتابة التلقائية المحدثة (Typewriter Effect)
+        function typeWriter() {
+            const text = `اول عيد لينا مع بعض وانتي معايا يا افضل واحن حبيبة بالدنيا كلها حرفيا 😍
+
+اول حاجه كده انا عندي كلام كتيررر اقولهولك.. عاوز اقولك انك انتي اجمل حاجه حصلتلي فحياتي وانك اجمل صدفة عدت عليا.. اول مره اتكلمنا فيها، الشهر واليوم وكل كلمه كانت بيني وبينك، كل ده هفضل فاكره ومش ناسيه ابدااا 🌚😍
+
+عاوز اقولك كل سنة وانتي غيرهم كلهم 🌹❤️ كل سنة وانتي احسن شخص عدي عليااا ❤️
+
+كل سنة وانتي الضهر والسند، ومتزعليش مني لو بقولك اعملي كذا ومتحمليش كذا خوفاً عليكي يانور عيني والله..
+
+ومش عاوز اطول عن كده علشان انتي عارفة انتي عندي قد اية أصلاً.. بس كل عيد حب وانتي حبي الواحد، ومش محتاج اقولك الكلام ده لانك اصلاً معوضاني عن كل حاجه.. وكل كلمه قلتها او لسه مقلتهاش..
+
+وكل سنة وانتي معايا دايما وان شاء الله ربنا يجعلك من نصيبي ❤️🌍
+I love you yahyatyy ❤️❤️❤️`;
+            
+            let i = 0;
+            const box = document.getElementById('final-msg');
+            const typingSpeed = 50; // السرعة (ميلي ثانية لكل حرف)
+
+            function type() {
+                if (i < text.length) {
+                    box.innerHTML += text.charAt(i);
+                    i++;
+                    // تمرير تلقائي للأسفل مع الكتابة
+                    box.scrollTop = box.scrollHeight;
+                    setTimeout(type, typingSpeed);
+                } else {
+                    // إظهار القلب النهائي بعد انتهاء الكتابة
+                    document.getElementById('final-heart').style.display = 'block';
+                }
+            }
+            type();
+        }
+
+        function startHearts() {
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.innerHTML = '❤️'; heart.classList.add('heart');
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = Math.random() * 3 + 2 + 's';
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 5000);
+            }, 400);
+        }
+
+        document.getElementById('v-quran').onended = () => document.getElementById('n-quran').style.display = 'block';
+    </script>
+</body>
+</html>
